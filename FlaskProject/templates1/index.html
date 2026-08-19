@@ -1,0 +1,51 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for flower in flowers.items %}
+        <div class="col">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/' + flower.image_path) }}"
+                     class="card-img-top"
+                     style="height: 200px; object-fit: cover">
+                <div class="card-body">
+                    <h5 class="card-title">{{ flower.name }}</h5>
+                    <p class="text-success h4">¥{{ "%.2f"|format(flower.price) }}</p>
+                    <p class="text-muted">{{ flower.category }}</p>
+                    <p class="card-text">{{ flower.description|truncate(50) }}</p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('edit_flower', id=flower.id) }}"
+                           class="btn btn-outline-primary">编辑</a>
+                        <a href="{{ url_for('delete_flower', id=flower.id) }}"
+                           class="btn btn-outline-danger"
+                           onclick="return confirm('确定删除吗？')">删除</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if flowers.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ flowers.prev_num }}">上一页</a>
+            </li>
+            {% endif %}
+
+            {% for p in flowers.iter_pages() %}
+            <li class="page-item {% if p == flowers.page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            {% if flowers.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ flowers.next_num }}">下一页</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}
